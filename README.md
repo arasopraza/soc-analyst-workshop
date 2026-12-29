@@ -30,4 +30,4 @@ Selesaikan investigasi, lalu tulis incident report pakai `incident-report-templa
 Report ditulis untuk **dua pembaca**: ringkasan non-teknis buat manajer, dan detail teknis (IOC, timeline) buat tim.
 
 ---
-Workshop **GCC x EKRAF** — Google Career Certificates.
+Hands-on cybersecurity workshop — SOC analyst track.
