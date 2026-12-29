@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>SOC Analyst Lab - Cheat Sheet</title>
+<style>
+@page { size: A4; margin: 12mm; }
+* { box-sizing: border-box; }
+body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#1b2330; margin:0; font-size:10.5px; line-height:1.4; }
+.head { border-bottom:3px solid #0052d5; padding-bottom:7px; margin-bottom:10px; display:flex; align-items:baseline; justify-content:space-between; }
+.head h1 { font-size:18px; margin:0; color:#0052d5; letter-spacing:-.2px; }
+.head .sub { font-size:10px; color:#5f6b7a; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; }
+.box { border:1px solid #dde1e7; border-radius:8px; padding:9px 11px; break-inside:avoid; }
+.box.full { grid-column:1 / -1; }
+h2 { font-size:11px; margin:0 0 6px; color:#0052d5; text-transform:uppercase; letter-spacing:.4px; }
+.q { font-weight:700; color:#0052d5; }
+code, .mono { font-family:"SFMono-Regular", Menlo, Consolas, monospace; background:#eef2fb; border-radius:3px; padding:0 3px; font-size:9.6px; }
+.logline { font-family:"SFMono-Regular", Menlo, Consolas, monospace; background:#141a26; color:#e7ecf5; border-radius:5px; padding:7px 9px; font-size:9.3px; margin:4px 0 7px; word-break:break-all; }
+.logline b { color:#7fb0ff; }
+ul { margin:4px 0 0; padding-left:16px; }
+li { margin:2px 0; }
+.kv { display:grid; grid-template-columns:auto 1fr; gap:2px 8px; margin-top:3px; }
+.kv .k { font-weight:700; color:#0052d5; white-space:nowrap; }
+.tag { display:inline-block; background:#0052d5; color:#fff; border-radius:4px; padding:1px 6px; font-size:9px; font-weight:700; margin-right:4px; }
+.steps { counter-reset:s; margin:0; padding:0; list-style:none; }
+.steps li { counter-increment:s; margin:3px 0; padding-left:20px; position:relative; }
+.steps li::before { content:counter(s); position:absolute; left:0; top:0; width:15px; height:15px; background:#0052d5; color:#fff; border-radius:50%; font-size:9px; font-weight:700; text-align:center; line-height:15px; }
+.foot { margin-top:9px; font-size:9px; color:#5f6b7a; text-align:center; border-top:1px solid #dde1e7; padding-top:6px; }
+.note { color:#5f6b7a; font-style:italic; }
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>SOC Analyst Lab &mdash; Cheat Sheet</h1>
+  <span class="sub">Insiden Toko Batik Lestari &middot; 15 Des 2026 &middot; kerjakan berpasangan</span>
+</div>
+
+<div class="grid">
+
+  <div class="box full">
+    <h2>Baca satu baris log: tanya 4 hal</h2>
+    <div class="logline">Dec 15 02:13:07 &nbsp;<b>web01</b>&nbsp; <b>sshd</b>: Accepted password for <b>deploy</b> from <b>203.0.113.45</b></div>
+    <div class="kv">
+      <span class="k">When</span><span><span class="mono">02:13:07</span> &mdash; kapan kejadiannya</span>
+      <span class="k">Where</span><span><span class="mono">web01</span> &mdash; host/server-nya</span>
+      <span class="k">What service</span><span><span class="mono">sshd</span> &mdash; proses yang mencatat (SSH, cron, web)</span>
+      <span class="k">What happened</span><span>Accepted / Failed, akun <span class="mono">deploy</span>, dari IP <span class="mono">203.0.113.45</span></span>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>SOC Console: cara pakai</h2>
+    <ul>
+      <li>Ketik beberapa kata = semua harus ada (AND)</li>
+      <li><code>-kata</code> untuk mengecualikan</li>
+      <li><code>"frasa utuh"</code> untuk cari frasa persis</li>
+      <li>Klik <b>IP</b> di tabel &rarr; otomatis masuk pencarian</li>
+      <li>Klik <b>batang grafik</b> &rarr; lihat jam itu saja</li>
+      <li>Centang/hilangkan <b>sumber log</b> untuk filter</li>
+      <li>Isi <b>rentang waktu</b>, atau tombol "Malam insiden"</li>
+      <li>Tombol <b>Cek</b> di tiap soal &rarr; benar/salah</li>
+      <li>Macet? Buka <b>Petunjuk</b> di soal</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <h2>6 sumber log</h2>
+    <ul>
+      <li><code>auth.log</code> &mdash; login SSH, sudo, cron</li>
+      <li><code>access.log</code> &mdash; kunjungan web server</li>
+      <li><code>ufw.log</code> &mdash; firewall (koneksi diblokir)</li>
+      <li><code>netflow</code> &mdash; koneksi + bytes keluar/masuk</li>
+      <li><code>bash_history</code> &mdash; perintah akun deploy</li>
+      <li><code>aide.log</code> &mdash; perubahan file (jam 03.00)</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <h2>4 teknik penyerang</h2>
+    <ul>
+      <li><span class="tag">1</span><b>Brute force</b> &mdash; menebak password SSH ribuan kali sampai tembus</li>
+      <li><span class="tag">2</span><b>Persistence</b> &mdash; memasang cron tersembunyi untuk masuk lagi kapan saja</li>
+      <li><span class="tag">3</span><b>Base64</b> &mdash; menyamarkan perintah; siapa pun bisa decode (bukan enkripsi)</li>
+      <li><span class="tag">4</span><b>Exfiltration</b> &mdash; mengemas data curian lalu mengirimnya keluar</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <h2>Tools (gratis, di browser)</h2>
+    <ul>
+      <li><b>CyberChef</b> &mdash; <span class="mono">gchq.github.io/CyberChef</span><br>decode base64: resep <b>From Base64</b></li>
+      <li><b>VirusTotal</b> &mdash; <span class="mono">virustotal.com</span><br>tempel hash SHA-256 di tab <b>Search</b></li>
+    </ul>
+  </div>
+
+  <div class="box full">
+    <h2>Alur investigasi (kerjakan berurutan di SOC Console)</h2>
+    <ol class="steps">
+      <li>Dari IP mana penyerang masuk, dan jam berapa ia mulai?</li>
+      <li>Kapan brute force mulai, dan berapa kali gagal sebelum tembus?</li>
+      <li>Akun mana yang penyerang bobol, dan jam berapa ia berhasil masuk?</li>
+      <li>Decode base64 &rarr; persistence-nya melakukan apa, dan menghubungi siapa?</li>
+      <li>File apa yang penyerang tanam? Cek hash-nya di VirusTotal.</li>
+      <li>Berapa banyak data yang penyerang kirim keluar, ke mana? Bandingkan dengan baseline malam normal.</li>
+    </ol>
+    <p class="note" style="margin:6px 0 0">Tunjukkan baris log untuk setiap jawaban. Selesai lab? Unduh draf laporan, lalu tulis ringkasan untuk 2 pembaca: manajemen &amp; teknis.</p>
+  </div>
+
+</div>
+
+<div class="foot">Tantangan 7 hari: terbitkan write-up investigasi ini di GitHub/LinkedIn &nbsp;&middot;&nbsp; Lanjut belajar: Dicoding &mdash; Belajar Fundamental Network Security</div>
+</body>
+</html>
